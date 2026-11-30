@@ -141,10 +141,11 @@ actionsToolkit.run(
     const args: string[] = await context.getArgs(inputs, definition, toolkit);
     const buildCmd = await toolkit.buildx.getCommand(args);
     // On a WarpBuild runner with Transparent Cache, ACTIONS_RESULTS_URL is a cache server on the
-    // runner VM. A remote builder cannot reach it, so a type=gha cache on one uses GitHub's own
-    // address, which the runner gives in WARPBUILD_GITHUB_RESULTS_URL.
+    // runner VM. A builder on another machine cannot reach it, so a type=gha cache on one uses
+    // GitHub's own address, which the runner gives in WARPBUILD_GITHUB_RESULTS_URL.
     const githubResultsURL = process.env.WARPBUILD_GITHUB_RESULTS_URL;
-    const remoteBuilderEnv = builder!.driver === 'remote' && githubResultsURL ? {ACTIONS_RESULTS_URL: githubResultsURL} : {};
+    const builderIsElsewhere = ['remote', 'kubernetes', 'cloud'].includes(builder!.driver ?? '');
+    const remoteBuilderEnv = builderIsElsewhere && githubResultsURL ? {ACTIONS_RESULTS_URL: githubResultsURL} : {};
     const buildEnv = Object.assign({}, process.env, remoteBuilderEnv, {
       BUILDX_BAKE_GIT_AUTH_TOKEN: gitAuthToken,
       BUILDX_METADATA_WARNINGS: 'true'
