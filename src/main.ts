@@ -21,7 +21,7 @@ import {UploadResponse as UploadArtifactResponse} from '@docker/actions-toolkit/
 
 import * as context from './context.js';
 import * as stateHelper from './state-helper.js';
-import {WarpBuildRemoteBuilders} from './warpbuild.js';
+import {remoteBuilderCacheEnv, WarpBuildRemoteBuilders} from './warpbuild.js';
 
 let remoteBuilders: WarpBuildRemoteBuilders;
 
@@ -140,7 +140,8 @@ actionsToolkit.run(
 
     const args: string[] = await context.getArgs(inputs, definition, toolkit);
     const buildCmd = await toolkit.buildx.getCommand(args);
-    const buildEnv = Object.assign({}, process.env, {
+    const remoteBuilderEnv = remoteBuilderCacheEnv(builder!.driver, process.env);
+    const buildEnv = Object.assign({}, process.env, remoteBuilderEnv, {
       BUILDX_BAKE_GIT_AUTH_TOKEN: gitAuthToken,
       BUILDX_METADATA_WARNINGS: 'true'
     }) as {
